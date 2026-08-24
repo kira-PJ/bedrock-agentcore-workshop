@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Environment secrets
+.env.local
+.env
+
+# Node
+node_modules/
+
+# CDK
+cdk.out/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Traces (may contain sensitive data)
+trace.json
