@@ -82,9 +82,9 @@ agentcore invoke "What's the return policy for electronics?" --stream
 
 I wrote a 3-part series documenting my experience building this project:
 
-1. **From Zero to a Deployed AI Agent in 15 Minutes** — [link coming soon]
-2. **Making Your AI Agent Production-Ready: Memory, Gateways, and Governance** — [link coming soon]
-3. **Advanced Patterns: Harnesses, Human-in-the-Loop, and Container Agents** — [link coming soon]
+1. [**From Zero to a Deployed AI Agent in 15 Minutes**](https://builder.aws.com/content/3ILjV4bSUznnqVck18rVUaNe16x/from-zero-to-a-deployed-ai-agent-in-15-minutes-my-first-taste-of-bedrock-agentcore)
+2. [**Making Your AI Agent Production-Ready: Memory, Gateways, and Governance**](https://builder.aws.com/content/3ILmIVy3hg13R0vM0GtmEyH1rxb/making-your-ai-agent-production-ready-memory-gateways-and-governance)
+3. [**Advanced Patterns: Harnesses, Human-in-the-Loop, and Container Agents**](https://builder.aws.com/content/3ILoXe6a6IipI9E415eGlPtiBn8/advanced-agentcore-patterns-harnesses-human-in-the-loop-and-container-agents)
 
 ## Built With
 
