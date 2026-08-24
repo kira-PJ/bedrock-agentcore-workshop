@@ -1,104 +1,106 @@
-# AgentCore Project
+# From POC to Production with AWS Bedrock AgentCore
 
-This project was created with the [AgentCore CLI](https://github.com/aws/agentcore-cli).
+A customer support AI agent built during the [BeSA Agentic AI on AWS](https://besa.techcreator.io/) program, demonstrating the full journey from a simple prototype to a production-ready multi-agent system using [Amazon Bedrock AgentCore](https://aws.amazon.com/bedrock/agentcore/).
+
+## What's In This Repo
+
+This project showcases progressively complex agent capabilities:
+
+| Capability | Description |
+|-----------|-------------|
+| **Customer Support Agent** | Strands-based agent with product search and return policy tools |
+| **Persistent Memory** | Semantic + summarization memory that remembers users across sessions |
+| **Secure Gateway** | MCP gateway connecting to Lambda-backed warranty check and refund tools |
+| **JWT Authentication** | Cognito-based auth protecting all endpoints |
+| **Cedar Authorization** | Fine-grained policies (refund caps, PII blocking via Bedrock Guardrails) |
+| **Online Evaluation** | Continuous quality monitoring (goal success, correctness, tool selection) |
+| **OrderResearchAgent** | Declarative harness with code interpreter, gateway access, and human-in-the-loop |
+| **ContainerAgent** | Node.js container-based agent |
+| **PersistentReportAgent** | Agent with durable file storage across sessions |
+| **Frontend Chat UI** | Flask app with Cognito auth and streaming responses |
+
+## Architecture
+
+```
+                    [Chat Frontend (Flask)]
+                           |
+                      [Cognito JWT]
+                           |
+                [AgentCore Runtime - CustomerSupport]
+                      /    |    \
+                     /     |     \
+          [Memory]  [Local Tools]  [MCP Gateway]
+                                     /    |    \
+                      [Cedar Policies]  [Warranty λ]  [Refund λ]
+                           |
+                    [Online Evaluation]
+
+      [OrderResearchAgent Harness]
+             /    |    \
+      [Code Interp] [Gateway] [HITL: approve_exception]
+
+      [ContainerAgent]  [PersistentReportAgent]
+```
 
 ## Project Structure
 
 ```
-my-project/
-├── AGENTS.md               # AI coding assistant context
+├── app/
+│   ├── CustomerSupport/       # Main agent (Strands + Python)
+│   │   ├── main.py            # Entry point with @tool definitions
+│   │   ├── model/             # Model loader (Claude Sonnet)
+│   │   ├── memory/            # AgentCore Memory session manager
+│   │   ├── mcp_client/        # MCP clients (Exa AI + Gateway)
+│   │   ├── frontend/          # Flask chat UI
+│   │   └── tool/              # Gateway tool schemas (warranty, refund)
+│   ├── OrderResearchAgent/    # Harness agent with HITL
+│   ├── ContainerAgent/        # Node.js container harness
+│   └── PersistentReportAgent/ # Persistent storage harness
 ├── agentcore/
-│   ├── agentcore.json      # Project config (agents, memories, credentials, gateways, evaluators)
-│   ├── aws-targets.json    # Deployment targets (account + region)
-│   ├── .env.local          # Secrets — API keys (gitignored)
-│   ├── .llm-context/       # TypeScript type definitions for AI assistants
-│   │   ├── agentcore.ts    # AgentCoreProjectSpec types
-│   │   ├── aws-targets.ts  # Deployment target types
-│   │   └── mcp.ts          # Gateway and MCP tool types
-│   └── cdk/                # CDK infrastructure (@aws/agentcore-cdk)
-├── app/                    # Agent application code
-└── evaluators/             # Custom evaluator code (if any)
+│   ├── agentcore.json         # All resource definitions (source of truth)
+│   ├── aws-targets.json       # Deployment target (account + region)
+│   └── cdk/                   # CDK infrastructure
+└── AGENTS.md                  # AI assistant context
 ```
 
-## Getting Started
-
-### Prerequisites
-
-- **Node.js** 20.x or later
-- **Python 3.10+** and **uv** for Python agents ([install uv](https://docs.astral.sh/uv/getting-started/installation/))
-- **AWS credentials** configured (`aws configure` or environment variables)
-- **Docker** (only for Container build agents)
-
-### Development
-
-Run your agent locally:
+## Quick Start
 
 ```bash
+# Prerequisites: Node.js 22+, Python 3.10+, uv, AWS credentials, AgentCore CLI
+
+# Run locally
 agentcore dev
-```
 
-### Deployment
-
-Deploy to AWS:
-
-```bash
+# Deploy to AWS
 agentcore deploy
+
+# Invoke
+agentcore invoke "What's the return policy for electronics?" --stream
 ```
 
-## Commands
+## Blog Series
 
-| Command | Description |
-| --- | --- |
-| `agentcore create` | Create a new AgentCore project |
-| `agentcore add` | Add resources (agent, memory, credential, gateway, evaluator, policy) |
-| `agentcore remove` | Remove resources |
-| `agentcore dev` | Run agent locally with hot-reload |
-| `agentcore deploy` | Deploy to AWS via CDK |
-| `agentcore status` | Show deployment status |
-| `agentcore invoke` | Invoke agent (local or deployed) |
-| `agentcore logs` | View agent logs |
-| `agentcore traces` | View agent traces |
-| `agentcore eval` | Run evaluations |
-| `agentcore package` | Package agent artifacts |
-| `agentcore validate` | Validate configuration |
-| `agentcore pause` | Pause a deployed agent |
-| `agentcore resume` | Resume a paused agent |
-| `agentcore fetch` | Fetch remote resource definitions |
-| `agentcore import` | Import existing resources |
-| `agentcore update` | Check for CLI updates |
+I wrote a 3-part series documenting my experience building this project:
 
-## Configuration
+1. **From Zero to a Deployed AI Agent in 15 Minutes** — [link coming soon]
+2. **Making Your AI Agent Production-Ready: Memory, Gateways, and Governance** — [link coming soon]
+3. **Advanced Patterns: Harnesses, Human-in-the-Loop, and Container Agents** — [link coming soon]
 
-Edit the JSON files in `agentcore/` to configure your project. See `agentcore/.llm-context/` for type definitions and validation constraints.
+## Built With
 
-The project uses a **flat resource model** — agents, memories, credentials, gateways, evaluators, and policies are top-level arrays in `agentcore.json`. Resources are independent; agents discover memories and credentials at runtime via environment variables or SDK calls.
+- [Amazon Bedrock AgentCore](https://aws.amazon.com/bedrock/agentcore/) — Agent platform (runtime, memory, gateway, policies, evaluation)
+- [Strands Agents](https://github.com/strands-agents/sdk-python) — Python agent framework
+- [Claude Sonnet](https://www.anthropic.com/claude) — Foundation model via Bedrock
+- [AWS CDK](https://aws.amazon.com/cdk/) — Infrastructure as code
+- [Cedar](https://www.cedarpolicy.com/) — Authorization policy language
 
-## Resources
+## Author
 
-| Resource | Purpose |
-| --- | --- |
-| Agent (runtime) | HTTP, MCP, or A2A agent deployed to AgentCore Runtime |
-| Memory | Persistent context storage with configurable strategies |
-| Credential | API key or OAuth credential providers |
-| Gateway | MCP gateway that routes tool calls to targets |
-| Gateway Target | Tool implementation (Lambda, MCP server, OpenAPI, Smithy, API Gateway) |
-| Evaluator | Custom LLM-as-a-Judge or code-based evaluation |
-| Online Eval Config | Continuous evaluation pipeline for deployed agents |
-| Policy | Cedar authorization policies for gateway tools |
+**Pauline Namwakira**
 
-### Agent Types
+- LinkedIn: [linkedin.com/in/paulinenamwakira](https://www.linkedin.com/in/paulinenamwakira/)
+- GitHub: [github.com/kira-PJ](https://github.com/kira-PJ)
 
-- **Template agents**: Created from framework templates (Strands, LangChain/LangGraph, GoogleADK, OpenAI Agents, Autogen)
-- **BYO agents**: Bring your own code with `agentcore add agent --type byo`
-- **Import agents**: Import existing Bedrock agents with `agentcore import`
+---
 
-### Build Types
-
-- **CodeZip**: Python source packaged as a zip and deployed directly to AgentCore Runtime
-- **Container**: Docker image built via CodeBuild (ARM64), pushed to ECR, and deployed to AgentCore Runtime
-
-## Documentation
-
-- [AgentCore CLI](https://github.com/aws/agentcore-cli)
-- [AgentCore CDK Constructs](https://github.com/aws/agentcore-l3-cdk-constructs)
-- [Amazon Bedrock AgentCore](https://aws.amazon.com/bedrock/agentcore/)
+*Built as part of the BeSA (Become a Solutions Architect) Agentic AI on AWS program — Week 1.*
